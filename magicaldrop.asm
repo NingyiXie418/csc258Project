@@ -1,9 +1,28 @@
+################# CSC258 Assembly Final Project ###################
+# This file contains our implementation of Magical Drop.
+#
+# Student 1: Ningyi Xie 1010030636
+# Student 2: Yujie Zeng, 1009321020
+#
+# We assert that the code submitted here is entirely our own 
+# creation, and will indicate otherwise when it is not.
+#
+######################## Bitmap Display Configuration ########################
+# - Unit width in pixels:       1
+# - Unit height in pixels:      1
+# - Display width in pixels:    64
+# - Display height in pixels:   128
+# - Base Address for Display:   0x10008000 ($gp)
+##############################################################################
+
 .data
 ADDR_DSPL:
     .word 0x10008000
 ADDR_KBRD:
     .word 0xffff0000
 
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/blocks/dirt.png
 dirt_texture:
     .word 0xb9855c, 0x966c4a, 0x966c4a, 0x79553a, 0x79553a, 0xb9855c, 0x966c4a, 0x966c4a, 0x79553a, 0x79553a, 0x593d29, 0x79553a, 0x79553a, 0xb9855c, 0x79553a, 0xb9855c
     .word 0x79553a, 0x966c4a, 0x593d29, 0x79553a, 0x79553a, 0x966c4a, 0x878787, 0x593d29, 0x79553a, 0xb9855c, 0x966c4a, 0x79553a, 0xb9855c, 0x966c4a, 0x593d29, 0x593d29
@@ -24,6 +43,9 @@ dirt_texture:
 
 head_tiles:
     .space 256
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/spider/spider.png
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/spider_eyes.png
 spider_head:
     .word 0x4b423a, 0xa60202, 0x52483f, 0x52483f, 0x4d443b, 0x433b33, 0x620000, 0x443b34
     .word 0x4a4138, 0x52483f, 0x620000, 0x51473e, 0x494037, 0xa60202, 0x373029, 0x433b33
@@ -33,6 +55,8 @@ spider_head:
     .word 0x423a32, 0x4d443b, 0x584e44, 0x4a4138, 0x332c27, 0x4b4239, 0x3b342d, 0x463e35
     .word 0x423a32, 0x585654, 0x100d0b, 0x463e35, 0x342e28, 0x0c0907, 0x555351, 0x4a4138
     .word 0x423a32, 0x575552, 0x100d0b, 0x463e35, 0x3b342c, 0x0c0907, 0x51504e, 0x463e35
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/creeper/creeper.png
 creeper_head:
     .word 0xa5cd9f, 0x13a90f, 0x4cb341, 0x9dc79d, 0xd2d2d2, 0x85dc74, 0x7dcc6e, 0x4d904a
     .word 0x299326, 0x5fc559, 0x41b736, 0x6ec965, 0x4c9148, 0x70dc5d, 0x65bc55, 0xd2d2d2
@@ -42,6 +66,8 @@ creeper_head:
     .word 0xa4d29a, 0x51974e, 0x385831, 0x000000, 0x000000, 0x1f5518, 0x67d755, 0xbfd2bb
     .word 0xc2e2bb, 0x67a166, 0x000000, 0x000000, 0x000000, 0x000000, 0x5fbc50, 0x51984d
     .word 0x67d755, 0x82de70, 0x173a14, 0x93d284, 0xaed0a8, 0x1d4c16, 0x3b8e37, 0x68cf57
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/skeleton/skeleton.png
 skeleton_head:
     .word 0xa1a1a1, 0x9b9b9b, 0xa3a3a3, 0x919191, 0x888888, 0x8f8f8f, 0x9b9b9b, 0x989898
     .word 0x9b9b9b, 0x9b9b9b, 0x9b9b9b, 0xaaaaaa, 0xc1c1c1, 0xbebebe, 0x9b9b9b, 0x919191
@@ -51,6 +77,8 @@ skeleton_head:
     .word 0xa7a7a7, 0xc1c1c1, 0xcacaca, 0x828282, 0x828282, 0xcacaca, 0xaaaaaa, 0x8f8f8f
     .word 0x9e9e9e, 0x494949, 0x494949, 0x494949, 0x494949, 0x494949, 0x494949, 0x919191
     .word 0x828282, 0x7f7f7f, 0x858585, 0x858585, 0x919191, 0x858585, 0x949494, 0x888888
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/zombie/zombie.png
 zombie_head:
     .word 0x467536, 0x436d35, 0x4b7537, 0x3d6730, 0x385e2a, 0x3b622f, 0x436d35, 0x436934
     .word 0x436d35, 0x436d35, 0x436d35, 0x4e7d3d, 0x59953d, 0x5b9142, 0x466d36, 0x3d6730
@@ -60,6 +88,8 @@ zombie_head:
     .word 0x4e7b36, 0x668d4e, 0x73905a, 0x385226, 0x385226, 0x6b9555, 0x4d7f37, 0x3a6529
     .word 0x497135, 0x487532, 0x3f652d, 0x4e6d30, 0x4e6d30, 0x365a25, 0x447131, 0x3f652d
     .word 0x335622, 0x315520, 0x365a25, 0x365a25, 0x3f652d, 0x365a25, 0x42672f, 0x395e27
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/blocks/tnt_side.png
 tnt_side:
     .word 0xd04119, 0xa63414, 0xd04119, 0xa63414, 0xd04119, 0xa63414, 0xd04119, 0xa63414
     .word 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113
@@ -69,6 +99,8 @@ tnt_side:
     .word 0xad7262, 0xa17467, 0xb57a6a, 0x996c5f, 0xb57a6a, 0x996c5f, 0xb57a6a, 0x996c5f
     .word 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113
     .word 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/items/diamond_sword.png
 diamond_sword:
     .word -1, -1, -1, -1, -1, -1, 0x1a7867, 0x166154
     .word -1, -1, -1, -1, -1, 0x1a7867, 0x2fd9bc, 0x1a7867
@@ -78,6 +110,8 @@ diamond_sword:
     .word -1, -1, 0x264936, 0x114e43, -1, -1, -1, -1
     .word 0x07251f, 0x59431a, -1, 0x07251f, 0x0c352e, -1, -1, -1
     .word 0x0e3f36, 0x07251f, -1, -1, -1, -1, -1, -1
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/items/diamond_pickaxe.png
 diamond_pickaxe:
     .word -1, -1, -1, -1, -1, -1, -1, -1
     .word -1, -1, -1, 0x1f8c79, 0x1b7968, 0x176c5c, 0x594119, -1
@@ -87,6 +121,8 @@ diamond_pickaxe:
     .word -1, -1, 0x5e461b, 0x3d2e12, -1, -1, 0x1a7867, -1
     .word -1, 0x5e461b, 0x3d2e12, -1, -1, -1, -1, -1
     .word -1, 0x473515, -1, -1, -1, -1, -1, -1
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/steve.png
 steve_head:
     .word 0x2f200d, 0x2b1e0d, 0x2f1f0f, 0x281c0b, 0x241808, 0x261a0a, 0x2b1e0d, 0x2a1d0d
     .word 0x2b1e0d, 0x2b1e0d, 0x2b1e0d, 0x332411, 0x422a12, 0x3f2a15, 0x2c1e0e, 0x281c0b
@@ -137,6 +173,8 @@ ui_normal: .asciiz "1  NORMAL"
 ui_items: .asciiz "3  ITEMS"
 ui_counting: .asciiz "2  COUNTING"
 ui_quit: .asciiz "Q  QUIT"
+# souces of images
+# https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/font/ascii.png
 death_title:
     .byte -120, 0x0, 0x3, -56, 0x0, -96
     .byte 0x50, 0x0, 0x2, 0x20, 0x0, -96
@@ -629,7 +667,15 @@ throw_check_space:
     beq $t8, 7, throw_pickaxe
     beq $t8, 6, throw_sword
     add $t4, $t3, $t0
-    bgt $t4, 13, throw_done
+    ble $t4, 13, throw_place_loop
+
+throw_clear_hand:
+    lw $t7, score
+    addu $t7, $t7, $t0
+    sw $t7, score
+    sw $zero, held_count
+    sw $zero, held_color
+    jr $ra
 
 throw_place_loop:
     beq $t0, $zero, throw_finish

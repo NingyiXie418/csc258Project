@@ -34,4 +34,6 @@ In Items mode, each tile on the starting board and in each new row is chosen ind
 
 Each round starts at zero. Throwing heads to form a vertical run of three or more identical heads earns **1 point per head cleared**. A run of four earns 4 points. Moving or grabbing earns no points. A throw that leaves only a pair also earns no points.
 
+If the column has too little room for the whole stack, pressing `w` clears all the heads in your hand and awards one point per head. For example, throwing three heads into two open spaces earns 3 points and leaves both spaces open.
+
 Using an item earns **1 point for the item itself**, plus **1 point for each occupied cell it clears**. Empty cells earn nothing. For example, a sword that clears four blocks from a column earns 5 points. The score appears at the bottom during play and on the “You Died!” screen at the end.
