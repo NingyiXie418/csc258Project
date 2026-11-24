@@ -171,7 +171,8 @@ ui_title: .asciiz "MAGICAL DROP"
 ui_mode: .asciiz "SELECT MODE"
 ui_normal: .asciiz "1  NORMAL"
 ui_items: .asciiz "3  ITEMS"
-ui_counting: .asciiz "2  COUNTING"
+ui_timer: .asciiz "2  TIMER"
+ui_items_timer: .asciiz "4  ITEMS TIMER"
 ui_quit: .asciiz "Q  QUIT"
 # souces of images
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/font/ascii.png
@@ -184,7 +185,10 @@ death_title:
     .byte 0x22, 0x28, -126, 0x2a, 0x8, -128
     .byte 0x21, -57, -125, -55, -25, -96
     .byte 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
-ui_menu: .asciiz "R  MENU"
+ui_paused: .asciiz "PAUSED"
+ui_resume: .asciiz "P  RESUME"
+ui_retry: .asciiz "R  RETRY"
+ui_menu: .asciiz "M  MENU"
 ui_score: .asciiz "SCORE "
     .align 2
 score:
@@ -198,7 +202,7 @@ score_digits:
 main:
     jal draw_background
     li $a0, 40
-    li $a1, 56
+    li $a1, 64
     jal draw_panel
     la $a0, ui_title
     li $a1, 8
@@ -211,34 +215,39 @@ main:
     li $a3, 0xffffff
     jal draw_text
     la $a0, ui_normal
-    li $a1, 10
+    li $a1, 4
     li $a2, 64
     li $a3, 0x98e096
     jal draw_text
-    la $a0, ui_counting
-    li $a1, 10
+    la $a0, ui_timer
+    li $a1, 4
     li $a2, 72
     li $a3, 0x98e096
     jal draw_text
     la $a0, ui_items
-    li $a1, 10
+    li $a1, 4
     li $a2, 80
+    li $a3, 0x98e096
+    jal draw_text
+    la $a0, ui_items_timer
+    li $a1, 4
+    li $a2, 88
     li $a3, 0x98e096
     jal draw_text
     la $a0, ui_quit
     li $a1, 18
-    li $a2, 89
+    li $a2, 97
     li $a3, 0xe0dbce
     jal draw_text
 start_menu_wait:
     jal wait_for_key
     beq $v0, 113, quit_game
-    beq $v0, 49, start_round
-    beq $v0, 50, start_round
-    bne $v0, 51, start_menu_wait
+    blt $v0, 49, start_menu_wait
+    bgt $v0, 52, start_menu_wait
 start_round:
     addi $t0, $v0, -49
     sw $t0, game_mode
+new_round:
     sw $zero, step_count
     sw $zero, score
     sw $zero, held_count
@@ -248,7 +257,8 @@ start_round:
     sw $t0, player_col
     jal initialize_grid
     lw $t0, game_mode
-    bne $t0, 1, redraw_game
+    andi $t0, $t0, 1
+    beq $t0, $zero, redraw_game
     li $v0, 30
     syscall
     sw $a0, last_row_ms
@@ -256,7 +266,8 @@ start_round:
 
 game_loop:
     lw $t0, game_mode
-    bne $t0, 1, poll_keyboard
+    andi $t0, $t0, 1
+    beq $t0, $zero, poll_keyboard
     li $v0, 30
     syscall
     lw $t0, last_row_ms
@@ -277,6 +288,7 @@ poll_keyboard:
 
     lw $t2, 4($t0)
 
+    beq $t2, 112, pause_game
     beq $t2, 113, quit_game
 
     beq $t2, 97, move_left
@@ -284,6 +296,42 @@ poll_keyboard:
     beq $t2, 115, grab_input
     beq $t2, 119, throw_input
     j sleep_frame
+
+pause_game:
+    lw $t0, game_mode
+    andi $t0, $t0, 1
+    beq $t0, $zero, pause_panel
+    li $v0, 30
+    syscall
+    lw $t0, last_row_ms
+    subu $s0, $a0, $t0
+
+pause_panel:
+    li $a0, 51
+    li $a1, 26
+    jal draw_panel
+    la $a0, ui_paused
+    li $a1, 20
+    li $a2, 56
+    li $a3, 0xffda75
+    jal draw_text
+    la $a0, ui_resume
+    li $a1, 14
+    li $a2, 67
+    li $a3, 0xffffff
+    jal draw_text
+pause_wait:
+    jal wait_for_key
+    beq $v0, 113, quit_game
+    bne $v0, 112, pause_wait
+    lw $t0, game_mode
+    andi $t0, $t0, 1
+    beq $t0, $zero, redraw_game
+    li $v0, 30
+    syscall
+    subu $t0, $a0, $s0
+    sw $t0, last_row_ms
+    j redraw_game
 
 move_left:
     lw $t3, player_col
@@ -310,7 +358,8 @@ move_right:
 
 action_done:
     lw $t0, game_mode
-    beq $t0, 1, redraw_game
+    andi $t0, $t0, 1
+    bne $t0, $zero, redraw_game
     lw $t0, step_count
     addi $t0, $t0, 1
     sw $t0, step_count
@@ -371,7 +420,7 @@ random_tile:
     lw $t2, game_mode
     li $a0, 0
     li $v0, 42
-    beq $t2, 2, roll_items
+    bge $t2, 2, roll_items
     li $a1, 4
     syscall
     addi $t2, $a0, 1
@@ -784,19 +833,25 @@ end_screen:
     jal draw_death_title
     li $a2, 57
     jal draw_score
+    la $a0, ui_retry
+    li $a1, 16
+    li $a2, 66
+    li $a3, 0x98e096
+    jal draw_text
     la $a0, ui_menu
     li $a1, 18
-    li $a2, 70
+    li $a2, 74
     li $a3, 0x98e096
     jal draw_text
     la $a0, ui_quit
     li $a1, 18
-    li $a2, 79
+    li $a2, 82
     li $a3, 0xe0dbce
     jal draw_text
 end_screen_wait:
     jal wait_for_key
-    beq $v0, 114, main
+    beq $v0, 114, new_round
+    beq $v0, 109, main
     beq $v0, 113, quit_game
     j end_screen_wait
 

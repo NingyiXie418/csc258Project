@@ -2,29 +2,34 @@
 
 ## Modes
 
-| Menu key | Mode | When a new row appears |
-| --- | --- | --- |
-| `1` | Normal | After every 10 presses of `a`, `d`, `s`, or `w`. |
-| `2` | Counting | Every 5 seconds, even when you stand still. |
-| `3` | Items | Every 10 key presses, as in Normal mode. Items can also appear on the board. |
+Press a number on the home screen to start a round.
+
+| Key | Mode | A new row appears… | Items |
+| --- | --- | --- | --- |
+| `1` | Normal | Every 10 gameplay key presses | No |
+| `2` | Timer | Every 5 seconds | No |
+| `3` | Items | Every 10 gameplay key presses | Yes |
+| `4` | Items Timer | Every 5 seconds | Yes |
+
+In Normal and Items, each press of `a`, `d`, `s`, or `w` counts, even if the action has no effect. In Timer and Items Timer, rows advance even while you stand still. Pausing freezes the countdown until you resume.
 
 ## Keyboard controls
 
-Press `1`, `2`, or `3` on the home screen to start the corresponding mode. Use lowercase letters during play.
+Use lowercase letters.
 
 | Key | Action |
 | --- | --- |
 | `a` / `d` | Move one column left / right. |
 | `s` | Grab the lowest head and any identical heads directly above it. You can add more of the same kind to your hand. Items are picked up one at a time. |
 | `w` | Throw everything in your hand up the current column. Throwing an item activates it. |
-| `r` | Return to the mode menu from the “You Died!” screen. |
+| `p` | Pause or resume in any mode. |
+| `r` | After “You Died!”, retry the same mode with a new board and a score of zero. |
+| `m` | Return to the mode menu from the “You Died!” screen. |
 | `q` | Quit from the menu, during play, or after game over. |
-
-In Normal and Items modes, each press of `a`, `d`, `s`, or `w` counts toward the next row, even if the action has no effect.
 
 ## Items
 
-In Items mode, each tile on the starting board and in each new row is chosen independently. It has a **6% chance of being an item** (2% each for TNT, sword, and pickaxe) and a **94% chance of being a head** (23.5% for each of the four heads). A seven-tile row has about a **35% chance** of containing at least one item.
+In Items and Items Timer modes, each tile on the starting board and in each new row is chosen independently. It has a **6% chance of being an item** (2% each for TNT, sword, and pickaxe) and a **94% chance of being a head** (23.5% for each of the four heads). A seven-tile row has about a **35% chance** of containing at least one item.
 
 - **TNT** clears a 3×3 area centered where it lands.
 - **Diamond sword** clears every block in the column you throw it into.

@@ -39,7 +39,7 @@ The **board** and the **screen** are different sizes. The board has 7 columns an
 | --- | --- |
 | `grid` | 98 tile IDs, stored one row after another. Zero means empty. IDs 1–4 are spider, creeper, skeleton, and zombie. IDs 5–7 are TNT, diamond sword, and diamond pickaxe. |
 | `player_col`, `held_count`, `held_color` | Steve’s column, how many tiles he carries, and their tile ID. Despite its name, `held_color` stores a tile ID rather than an RGB colour. |
-| `game_mode`, `step_count`, `row_interval_ms`, `last_row_ms` | The selected mode (0 Normal, 1 Counting, 2 Items), the number of recognized gameplay keys since the last step-based drop, the timed interval of 5,000 milliseconds, and the clock reading used to schedule the next drop. |
+| `game_mode`, `step_count`, `row_interval_ms`, `last_row_ms` | The selected mode (0 Normal, 1 Timer, 2 Items, 3 Items Timer), the number of recognized gameplay keys since the last step-based drop, the timed interval of 5,000 milliseconds, and the clock reading used to schedule the next drop. |
 | `game_over`, `score`, `score_digits` | A loss flag, the numeric score, and temporary space for its printable digits. |
 | `ADDR_DSPL`, `ADDR_KBRD` | Saturn’s display and keyboard addresses. Writing a colour starting at `0x10008000` paints the display. Reading at `0xffff0000` checks for a key; four bytes farther on is the key’s character code. |
 | `dirt_texture`, `head_tiles`, `steve_head` | The 16 × 16 background tile, a table of 8 × 8 tile pictures in ID order, and Steve’s face. Each word is an RGB colour such as `0xff0000` for red. A −1 in a tool sprite lets the dirt show through. |
@@ -53,13 +53,14 @@ For example, row 2, column 3 is cell `2 × 7 + 3 = 17`, counting from zero. Its 
 
 | Find this label | What happens there |
 | --- | --- |
-| `main` → `start_menu_wait` | Paint the dirt, draw the menu panel and text, then wait. The number keys arrive as character codes 49, 50, and 51. Pressing one starts a round. |
-| `start_round` | Subtract 49 from the chosen key to get mode 0, 1, or 2. Reset the score, hand, step counter, and loss flag. Place Steve in column 3, initialize the board, and start the clock if Counting was chosen. |
+| `main` → `start_menu_wait` | Paint the dirt, draw the menu panel and text, then wait. The number keys arrive as character codes 49 through 52. Pressing one starts a round. |
+| `start_round` | Subtract 49 from the chosen key to get mode 0 through 3. The shared `new_round` entry resets the score, hand, step counter, and loss flag. Place Steve in column 3, initialize the board, and start the clock if the mode number is odd (Timer or Items Timer). |
 | `initialize_grid` | `init_loop` visits all 98 cells. `init_random` fills the first 28 (four rows); the other 70 are set to zero. `init_next` advances to the next cell and `init_done` returns. |
-| `random_tile` | Normal and Counting choose one of four heads equally. In Items mode, `roll_items` draws from 200 possible values. `roll_head` assigns 47 values to each head; the remaining 12 give four values to each item. Each item therefore has a 2% chance per generated tile. |
-| `game_loop` → `poll_keyboard` | Counting checks elapsed time first. When five seconds have passed it advances the board. Otherwise the game checks the keyboard. Normal and Items go straight to the keyboard. |
+| `random_tile` | Normal and Timer choose one of four heads equally. In either items mode, `roll_items` draws from 200 possible values. `roll_head` assigns 47 values to each head; the remaining 12 give four values to each item. Each item therefore has a 2% chance per generated tile. |
+| `game_loop` → `poll_keyboard` | Each timed mode checks elapsed time first. When five seconds have passed it advances the board. Otherwise the game checks the keyboard. Normal and Items go straight to the keyboard. |
 | `move_left`, `move_right`, `grab_input`, `throw_input` | Dispatch the four gameplay keys. Movement stays within columns 0–6. Grab and throw call their own routines. |
-| `action_done` | In Normal and Items, count the recognized key even if the move was blocked. At ten, reset the counter and advance one row. Counting skips this counter. |
+| `pause_game` → `pause_wait` | Draw PAUSED over the board and wait for another `p`. Each timed mode saves elapsed time in `$s0` and adjusts `last_row_ms` on resume. Pausing bypasses the step counter. |
+| `action_done` | In Normal and Items, count the recognized key even if the move was blocked. At ten, reset the counter and advance one row. Each timed mode skips this counter. |
 | `redraw_game` → `sleep_frame` | If the loss flag is set, jump to the end screen. Otherwise paint the background, board, player, hand and score in that order. Sleep for 100 milliseconds before checking again. Idle passes can go straight to sleep. |
 
 ## Grabbing, throwing, and scoring
@@ -84,7 +85,7 @@ For example, row 2, column 3 is cell `2 × 7 + 3 = 17`, counting from zero. Its 
 
 `advance_rows` begins at the last cell. `advance_shift_loop` copies each cell from the row above it. Copying from bottom to top matters: the source row is still intact when it is needed. `advance_new_row` and `advance_random_loop` then fill the seven cells at the top.
 
-`check_after_shift` and `check_bottom_row` inspect the seven cells in row 13. Any occupied cell there triggers `trigger_game_over`, which sets the loss flag. `advance_done` returns to the caller. On the next redraw, `end_screen` paints “You Died!”, the final score, and the menu choices. `end_screen_wait` accepts `r` to go back to `main` or `q` to call `quit_game`. The start and end menus share `wait_for_key`, which sleeps briefly between checks until `menu_key_ready` can return a character.
+`check_after_shift` and `check_bottom_row` inspect the seven cells in row 13. Any occupied cell there triggers `trigger_game_over`, which sets the loss flag. `advance_done` returns to the caller. On the next redraw, `end_screen` paints “You Died!”, the final score, and the menu choices. `end_screen_wait` accepts `r` for a fresh board in the same mode (`new_round`), `m` to go back to `main` or `q` to call `quit_game`. The start and end menus share `wait_for_key`, which sleeps briefly between checks until `menu_key_ready` can return a character.
 
 ## How the drawing routines work
 
