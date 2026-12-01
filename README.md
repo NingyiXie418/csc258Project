@@ -3,6 +3,7 @@
 ## Modes
 
 Press a number on the home screen to start a round.
+Mode selection and retry play a short confirmation click.
 
 | Key | Mode | A new row appears… | Items |
 | --- | --- | --- | --- |
@@ -15,7 +16,7 @@ In Normal and Items, each press of `a`, `d`, `s`, or `w` counts, even if the act
 
 ## Keyboard controls
 
-Use lowercase letters.
+Use lowercase letters. A successful grab plays one pop for the whole stack. A successful throw plays a short bow-like twang.
 
 | Key | Action |
 | --- | --- |

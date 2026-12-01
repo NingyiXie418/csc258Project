@@ -1,17 +1,12 @@
 ################# CSC258 Assembly Final Project ###################
 # This file contains our implementation of Magical Drop.
 #
-# Hard feature 11: looping Super Mario World Athletic Theme (Codex-assisted integration).
-# Easy feature 5: play the Minecraft XP orb sample when tiles clear (Codex assistance).
-# Saturn sample mapping: glockenspiel C8, installed with orb_sound.py and orb.wav.
-# Sample source: Minecraft Java Edition, minecraft/sounds/random/orb.ogg.
-# Hard feature 3: after a clear, unsupported bubbles float to the ceiling.
-# Upward gravity routine and its two call sites added with Codex assistance.
+# Music integration, clear cue, upward gravity and original MIDI effects used Codex assistance.
 #
 # Student 1: Ningyi Xie 1010030636
 # Student 2: Yujie Zeng, 1009321020
 #
-# We assert that the code submitted here is entirely our own 
+# We assert that the code submitted here is entirely our own
 # creation, and will indicate otherwise when it is not.
 #
 ######################## Bitmap Display Configuration ########################
@@ -28,7 +23,7 @@ ADDR_DSPL:
 ADDR_KBRD:
     .word 0xffff0000
 
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/blocks/dirt.png
 dirt_texture:
     .word 0xb9855c, 0x966c4a, 0x966c4a, 0x79553a, 0x79553a, 0xb9855c, 0x966c4a, 0x966c4a, 0x79553a, 0x79553a, 0x593d29, 0x79553a, 0x79553a, 0xb9855c, 0x79553a, 0xb9855c
@@ -50,7 +45,7 @@ dirt_texture:
 
 head_tiles:
     .space 256
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/spider/spider.png
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/spider_eyes.png
 spider_head:
@@ -62,7 +57,7 @@ spider_head:
     .word 0x423a32, 0x4d443b, 0x584e44, 0x4a4138, 0x332c27, 0x4b4239, 0x3b342d, 0x463e35
     .word 0x423a32, 0x585654, 0x100d0b, 0x463e35, 0x342e28, 0x0c0907, 0x555351, 0x4a4138
     .word 0x423a32, 0x575552, 0x100d0b, 0x463e35, 0x3b342c, 0x0c0907, 0x51504e, 0x463e35
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/creeper/creeper.png
 creeper_head:
     .word 0xa5cd9f, 0x13a90f, 0x4cb341, 0x9dc79d, 0xd2d2d2, 0x85dc74, 0x7dcc6e, 0x4d904a
@@ -73,7 +68,7 @@ creeper_head:
     .word 0xa4d29a, 0x51974e, 0x385831, 0x000000, 0x000000, 0x1f5518, 0x67d755, 0xbfd2bb
     .word 0xc2e2bb, 0x67a166, 0x000000, 0x000000, 0x000000, 0x000000, 0x5fbc50, 0x51984d
     .word 0x67d755, 0x82de70, 0x173a14, 0x93d284, 0xaed0a8, 0x1d4c16, 0x3b8e37, 0x68cf57
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/skeleton/skeleton.png
 skeleton_head:
     .word 0xa1a1a1, 0x9b9b9b, 0xa3a3a3, 0x919191, 0x888888, 0x8f8f8f, 0x9b9b9b, 0x989898
@@ -84,7 +79,7 @@ skeleton_head:
     .word 0xa7a7a7, 0xc1c1c1, 0xcacaca, 0x828282, 0x828282, 0xcacaca, 0xaaaaaa, 0x8f8f8f
     .word 0x9e9e9e, 0x494949, 0x494949, 0x494949, 0x494949, 0x494949, 0x494949, 0x919191
     .word 0x828282, 0x7f7f7f, 0x858585, 0x858585, 0x919191, 0x858585, 0x949494, 0x888888
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/zombie/zombie.png
 zombie_head:
     .word 0x467536, 0x436d35, 0x4b7537, 0x3d6730, 0x385e2a, 0x3b622f, 0x436d35, 0x436934
@@ -95,7 +90,7 @@ zombie_head:
     .word 0x4e7b36, 0x668d4e, 0x73905a, 0x385226, 0x385226, 0x6b9555, 0x4d7f37, 0x3a6529
     .word 0x497135, 0x487532, 0x3f652d, 0x4e6d30, 0x4e6d30, 0x365a25, 0x447131, 0x3f652d
     .word 0x335622, 0x315520, 0x365a25, 0x365a25, 0x3f652d, 0x365a25, 0x42672f, 0x395e27
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/blocks/tnt_side.png
 tnt_side:
     .word 0xd04119, 0xa63414, 0xd04119, 0xa63414, 0xd04119, 0xa63414, 0xd04119, 0xa63414
@@ -106,7 +101,7 @@ tnt_side:
     .word 0xad7262, 0xa17467, 0xb57a6a, 0x996c5f, 0xb57a6a, 0x996c5f, 0xb57a6a, 0x996c5f
     .word 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113, 0xce4019, 0x9d3113
     .word 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013, 0xc53d18, 0x9b3013
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/items/diamond_sword.png
 diamond_sword:
     .word -1, -1, -1, -1, -1, -1, 0x1a7867, 0x166154
@@ -117,7 +112,7 @@ diamond_sword:
     .word -1, -1, 0x264936, 0x114e43, -1, -1, -1, -1
     .word 0x07251f, 0x59431a, -1, 0x07251f, 0x0c352e, -1, -1, -1
     .word 0x0e3f36, 0x07251f, -1, -1, -1, -1, -1, -1
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/items/diamond_pickaxe.png
 diamond_pickaxe:
     .word -1, -1, -1, -1, -1, -1, -1, -1
@@ -128,7 +123,7 @@ diamond_pickaxe:
     .word -1, -1, 0x5e461b, 0x3d2e12, -1, -1, 0x1a7867, -1
     .word -1, 0x5e461b, 0x3d2e12, -1, -1, -1, -1, -1
     .word -1, 0x473515, -1, -1, -1, -1, -1, -1
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/entity/steve.png
 steve_head:
     .word 0x2f200d, 0x2b1e0d, 0x2f1f0f, 0x281c0b, 0x241808, 0x261a0a, 0x2b1e0d, 0x2a1d0d
@@ -181,7 +176,7 @@ ui_items: .asciiz "3  ITEMS"
 ui_timer: .asciiz "2  TIMER"
 ui_items_timer: .asciiz "4  ITEMS TIMER"
 ui_quit: .asciiz "Q  QUIT"
-# souces of images
+# Sources of images (Minecraft Java Edition 1.12.2, Mojang)
 # https://github.com/InventivetalentDev/minecraft-assets/blob/1.12.2/assets/minecraft/textures/font/ascii.png
 death_title:
     .byte -120, 0x0, 0x3, -56, 0x0, -96
@@ -200,7 +195,6 @@ ui_score: .asciiz "SCORE "
     .align 2
 score:
     .word 0
-# First use of a MIDI instrument in Saturn must wait for the soundfont.
 chime_started:
     .word 0
 score_digits:
@@ -211,9 +205,8 @@ bgm_cursor: .word 0
 bgm_elapsed: .word 0
 bgm_last_ms: .word 0
 bgm_ready: .word 0
-# Athletic Theme by Koji Kondo. MIDI transcription: Ian Hulett (VGMusic).
+# Super Mario World Athletic Theme by Koji Kondo. MIDI transcription by Ian Hulett (VGMusic).
 # https://www.vgmusic.com/file/ad0d632c50738bd3a9855df05f969f60.html
-# Each pair stores onset (ms), then duration << 16 | pitch << 8 | velocity.
 bgm_notes:
     .word 0, 0x005c4130, 0, 0x005c4730, 0, 0x00b92930, 103, 0x005c4530
     .word 205, 0x005d4130, 308, 0x01154130, 308, 0x01154730, 308, 0x01732930
@@ -558,6 +551,7 @@ start_round:
     addi $t0, $v0, -49
     sw $t0, game_mode
 new_round:
+    jal play_menu_click
     sw $zero, step_count
     sw $zero, score
     sw $zero, held_count
@@ -659,7 +653,12 @@ grab_input:
     j action_done
 
 throw_input:
+    lw $t0, held_count
+    beq $t0, $zero, action_done
     jal throw_bubbles
+    lw $t0, held_count
+    bne $t0, $zero, action_done
+    jal play_throw_twang
     j action_done
 
 move_right:
@@ -925,6 +924,8 @@ grab_search_next:
     j grab_find
 
 grab_done:
+    lw $t1, held_count
+    bne $t1, $t0, play_pickup_pop
     jr $ra
 
 advance_rows:
@@ -1029,20 +1030,18 @@ throw_check_space:
     beq $t8, 5, throw_tnt
     beq $t8, 7, throw_pickaxe
     beq $t8, 6, throw_sword
-    # Resolve the landing before placing anything. Even a full column
-    # can accept a matching throw because the entire run disappears.
-    move $t5, $zero          # matching cells already on the board
+    move $t5, $zero
     beq $t3, $zero, throw_resolve_match
-    move $t4, $t6            # bottom occupied cell in this column
+    move $t4, $t6
 throw_count_contact:
     lw $t7, 0($t4)
     bne $t7, $t8, throw_resolve_match
     addiu $t5, $t5, 1
-    addiu $t4, $t4, -28      # one row toward the ceiling
+    addiu $t4, $t4, -28
     bgeu $t4, $t2, throw_count_contact
 
 throw_resolve_match:
-    addu $t7, $t0, $t5       # held bubbles + contiguous board bubbles
+    addu $t7, $t0, $t5
     blt $t7, 3, throw_try_place
     lw $t9, score
     addu $t9, $t9, $t7
@@ -1059,11 +1058,11 @@ throw_clear_contact:
 
 throw_try_place:
     addu $t4, $t3, $t0
-    bgt $t4, 13, throw_done  # no room and no match: keep the hand
+    bgt $t4, 13, throw_done
     mul $t4, $t3, 7
     addu $t4, $t4, $t1
     sll $t4, $t4, 2
-    addu $t6, $t2, $t4       # first free cell beneath the column
+    addu $t6, $t2, $t4
 throw_place_loop:
     sw $t8, 0($t6)
     addiu $t6, $t6, 28
@@ -1122,14 +1121,12 @@ utility_finish:
     lw $t7, score
     addu $t7, $t7, $t8
     sw $t7, score
-    # The first point is for the spent item. Only board hits make a sound.
     beq $t8, 1, throw_done
     j play_clear_chime
 throw_done:
     jr $ra
 
-# On first use Saturn loads the instrument. A synchronous note lets it
-# finish loading before playing. Later notes can ring while the board redraws.
+# Custom Saturn sample source: Minecraft Java Edition (Mojang), sounds/random/orb.ogg.
 play_clear_chime:
     lw $t0, chime_started
     li $v0, 31
@@ -1138,28 +1135,25 @@ play_clear_chime:
     li $t0, 1
     sw $t0, chime_started
 clear_chime_note:
-    li $a0, 108              # C8: the Minecraft XP orb sample
-    li $a1, 750              # full sample duration in ms
-    li $a2, 9                # General MIDI glockenspiel (zero-based)
-    li $a3, 92               # velocity
+    li $a0, 108
+    li $a1, 750
+    li $a2, 9
+    li $a3, 92
     syscall
-    # Fall through to settle the board, keeping the throw caller's return address.
 
-# Compact the 13 playable rows of each column toward row 0. Row 13
-# is reserved for the loss check. A cell is one word, a row is 28 bytes.
 apply_gravity:
-    la $t0, grid             # top cell of the current column
-    li $t1, 7                # columns remaining
+    la $t0, grid
+    li $t1, 7
 gravity_column:
-    move $t2, $t0            # next cell to read
-    move $t3, $t0            # destination for the next occupied cell
+    move $t2, $t0
+    move $t3, $t0
     li $t4, 13
 gravity_scan:
     lw $t5, 0($t2)
     beq $t5, $zero, gravity_next_cell
     beq $t2, $t3, gravity_occupied
-    sw $t5, 0($t3)           # fill the earliest gap
-    sw $zero, 0($t2)         # vacate the old position
+    sw $t5, 0($t3)
+    sw $zero, 0($t2)
 gravity_occupied:
     addiu $t3, $t3, 28
 gravity_next_cell:
@@ -1233,7 +1227,6 @@ death_title_next:
     bne $t1, $zero, death_title_row
     jr $ra
 
-# Menu and game-over screens poll the same sequencer as gameplay.
 music_wait_key:
     addiu $sp, $sp, -4
     sw $ra, 0($sp)
@@ -1252,8 +1245,6 @@ music_key_ready:
     addiu $sp, $sp, 4
     jr $ra
 
-# Warm both instruments once at the menu. Zero-duration sync requests
-# load Saturn's sound banks without sounding a note or delaying a clear.
 bgm_tick:
     lw $t0, bgm_ready
     bnez $t0, bgm_clock
@@ -1264,6 +1255,13 @@ bgm_tick:
     li $v0, 33
     syscall
     li $a2, 9
+    li $v0, 33
+    syscall
+    li $a2, 12
+    li $v0, 33
+    syscall
+    li $a2, 115
+    move $a3, $zero
     li $v0, 33
     syscall
     li $t0, 1
@@ -1305,12 +1303,40 @@ bgm_due:
     srl $a0, $t7, 8
     andi $a0, $a0, 127
     andi $a3, $t7, 127
-    li $a2, 24               # nylon-string guitar
-    li $v0, 31               # asynchronous, including simultaneous notes
+    li $a2, 24
+    li $v0, 31
     syscall
     j bgm_due
 bgm_done:
     sw $t3, bgm_cursor
+    jr $ra
+
+# Original MIDI pickup pop, inspired by Minecraft item pickup.
+play_pickup_pop:
+    li $a0, 88
+    li $a1, 80
+    li $a2, 12
+    li $a3, 86
+    j play_action_note
+
+# Original MIDI throw twang, inspired by the Minecraft bow release.
+play_throw_twang:
+    li $a0, 52
+    li $a1, 130
+    li $a2, 24
+    li $a3, 90
+    j play_action_note
+
+# Original MIDI menu click, inspired by Minecraft UI buttons.
+play_menu_click:
+    li $a0, 77
+    li $a1, 55
+    li $a2, 115
+    li $a3, 75
+
+play_action_note:
+    li $v0, 31
+    syscall
     jr $ra
 
 wait_for_key:
